@@ -1,0 +1,347 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Quiz Interactivo - Costa Ecuatoriana</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0077b6,#00b4d8,#2a9d8f);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+.container{
+background:white;
+max-width:850px;
+width:100%;
+padding:40px;
+border-radius:25px;
+box-shadow:0 10px 30px rgba(0,0,0,.2);
+}
+
+h1{
+text-align:center;
+color:#0077b6;
+margin-bottom:25px;
+}
+
+#contador{
+text-align:center;
+font-weight:bold;
+color:#555;
+margin-bottom:20px;
+}
+
+#pregunta{
+font-size:24px;
+font-weight:bold;
+margin-bottom:20px;
+color:#023e8a;
+}
+
+.opcion{
+background:#eaf8ff;
+padding:15px;
+margin:10px 0;
+border-radius:12px;
+cursor:pointer;
+transition:.3s;
+border:2px solid transparent;
+}
+
+.opcion:hover{
+background:#caf0f8;
+transform:translateX(5px);
+}
+
+.correcta{
+background:#b7efc5 !important;
+border-color:#2d6a4f;
+}
+
+.incorrecta{
+background:#ffccd5 !important;
+border-color:#c1121f;
+}
+
+#resultado{
+margin-top:15px;
+font-size:20px;
+font-weight:bold;
+text-align:center;
+}
+
+#final{
+text-align:center;
+margin-top:25px;
+}
+
+#final h2{
+color:#0077b6;
+margin:10px 0;
+}
+
+button{
+background:#ffb703;
+border:none;
+padding:12px 25px;
+border-radius:10px;
+font-size:16px;
+cursor:pointer;
+font-weight:bold;
+margin-top:20px;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>❓ Quiz de la Costa Ecuatoriana</h1>
+
+<div id="contador"></div>
+
+<div id="pregunta"></div>
+
+<div id="opciones"></div>
+
+<div id="resultado"></div>
+
+<div id="final"></div>
+
+</div>
+
+<script>
+
+const preguntas=[
+
+{
+pregunta:"¿Qué significa 'Pana'?",
+opciones:["Amigo","Casa","Dinero","Comida"],
+correcta:0
+},
+
+{
+pregunta:"¿Qué significa 'Bacán'?",
+opciones:["Excelente","Casa","Joven","Triste"],
+correcta:0
+},
+
+{
+pregunta:"¿Qué significa 'Chiro'?",
+opciones:["Amigo","Casa","Sin dinero","Fiesta"],
+correcta:2
+},
+
+{
+pregunta:"¿Qué significa 'Jato'?",
+opciones:["Escuela","Casa","Playa","Trabajo"],
+correcta:1
+},
+
+{
+pregunta:"¿Qué significa 'Pelado'?",
+opciones:["Joven o amigo","Casa","Dinero","Comida"],
+correcta:0
+},
+
+{
+pregunta:"¿Cuál es un plato típico de la Costa ecuatoriana?",
+opciones:["Hornado","Fritada","Encebollado","Yahuarlocro"],
+correcta:2
+},
+
+{
+pregunta:"¿Quiénes son los montuvios?",
+opciones:[
+"Grupo cultural costeño",
+"Un plato típico",
+"Una ciudad",
+"Una fiesta"
+],
+correcta:0
+},
+
+{
+pregunta:"¿Qué significa diversidad lingüística?",
+opciones:[
+"Una sola forma de hablar",
+"Diferentes formas de hablar",
+"Solo español",
+"Solo dialectos"
+],
+correcta:1
+},
+
+{
+pregunta:"¿Cuál es una tradición de la Costa?",
+opciones:[
+"Rodeo Montuvio",
+"Inti Raymi",
+"Pawkar Raymi",
+"Ninguna"
+],
+correcta:0
+},
+
+{
+pregunta:"¿Todas las formas de hablar merecen respeto?",
+opciones:[
+"Sí",
+"No"
+],
+correcta:0
+}
+
+];
+
+let actual=0;
+let puntaje=0;
+
+function mostrarPregunta(){
+
+document.getElementById("contador").innerHTML=
+`Pregunta ${actual+1} de ${preguntas.length}`;
+
+document.getElementById("pregunta").innerHTML=
+preguntas[actual].pregunta;
+
+let html="";
+
+preguntas[actual].opciones.forEach((op,index)=>{
+
+html+=`
+<div class="opcion"
+onclick="responder(${index})">
+${op}
+</div>
+`;
+
+});
+
+document.getElementById("opciones").innerHTML=html;
+
+}
+
+function responder(indice){
+
+const opciones=
+document.querySelectorAll(".opcion");
+
+opciones.forEach(op=>op.style.pointerEvents="none");
+
+if(indice===preguntas[actual].correcta){
+
+puntaje++;
+
+opciones[indice].classList.add("correcta");
+
+document.getElementById("resultado").innerHTML=
+"✅ ¡Correcto!";
+
+}else{
+
+opciones[indice].classList.add("incorrecta");
+
+opciones[preguntas[actual].correcta]
+.classList.add("correcta");
+
+document.getElementById("resultado").innerHTML=
+"❌ Incorrecto";
+
+}
+
+setTimeout(()=>{
+
+actual++;
+
+document.getElementById("resultado").innerHTML="";
+
+if(actual<preguntas.length){
+
+mostrarPregunta();
+
+}else{
+
+finalizarQuiz();
+
+}
+
+},1500);
+
+}
+
+function finalizarQuiz(){
+
+let porcentaje=
+Math.round((puntaje/preguntas.length)*100);
+
+let mensaje="";
+
+if(puntaje>=9){
+
+mensaje=
+"🌟 ¡Excelente! Eres un experto en la Costa ecuatoriana.";
+
+}else if(puntaje>=6){
+
+mensaje=
+"🌴 ¡Muy bien! Conoces bastante sobre la cultura costeña.";
+
+}else{
+
+mensaje=
+"📚 Sigue aprendiendo sobre la riqueza cultural de la Costa.";
+
+}
+
+document.getElementById("contador").innerHTML="";
+document.getElementById("pregunta").innerHTML="🎉 Quiz Finalizado";
+document.getElementById("opciones").innerHTML="";
+
+document.getElementById("final").innerHTML=`
+
+<h2>Puntaje Final: ${puntaje}/10</h2>
+
+<h2>Porcentaje de Aciertos: ${porcentaje}%</h2>
+
+<p style="font-size:20px;">
+${mensaje}
+</p>
+
+<button onclick="location.reload()">
+🔄 Intentar nuevamente
+</button>
+
+`;
+
+}
+
+mostrarPregunta();
+
+</script>
+
+</body>
+</html>
+```
